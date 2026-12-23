@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TFVK — Inscription sur invitation</title>
+  <style>
+    :root { --navy:#0b1f3a; --gold:#d4a017; --bg:#f4f6f9; }
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); }
+    header { background: var(--navy); color: #fff; padding: 16px; border-bottom: 3px solid var(--gold); text-align: center; font-weight: 800; }
+    form { max-width: 420px; margin: 20px auto; background: #fff; padding: 20px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    label { display: block; font-size: 13px; font-weight: 700; color: var(--navy); margin-top: 12px; }
+    input { width: 100%; padding: 11px; margin-top: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    button { width: 100%; margin-top: 18px; padding: 13px; border: none; border-radius: 10px; background: var(--gold); color: var(--navy); font-weight: 800; font-size: 15px; cursor: pointer; }
+    .msg { margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--navy); }
+  </style>
+</head>
+<body>
+  <header>TFVK — S'inscrire (Invitation requise)</header>
+  <form onsubmit="registerUser(event)">
+    <label>Mobile (+243)</label>
+    <input id="phone" value="+243" required />
+    <label>Mot de passe</label>
+    <input id="pass" type="password" required />
+    <label>Confirmer le mot de passe</label>
+    <input id="pass2" type="password" required />
+    <label>Code d'invitation (obligatoire)</label>
+    <input id="invite" placeholder="Ex: TFVK-2026" required />
+    <button type="submit">Inscrivez-vous</button>
+    <div class="msg" id="msg"></div>
+    <p style="text-align:center;font-size:13px;"><a href="./index.html">Retour à l'application</a></p>
+  </form>
+  <script>
+    const VALID_CODES = ["TFVK-2026", "TFVK-ADMIN", "O7QQG"];
+    function registerUser(e) {
+      e.preventDefault();
+      const code = document.getElementById("invite").value.trim().toUpperCase();
+      const p1 = document.getElementById("pass").value;
+      const p2 = document.getElementById("pass2").value;
+      const msg = document.getElementById("msg");
+      if (p1 !== p2) { msg.textContent = "Les mots de passe ne correspondent pas."; return; }
+      if (!VALID_CODES.includes(code)) { msg.textContent = "Code d'invitation invalide. Demandez un code à l'Admin."; return; }
+      msg.textContent = "Compte enregistré en mode local (branchez Supabase Auth/SQL pour la production).";
+    }
+  </script>
+</body>
+</html>
