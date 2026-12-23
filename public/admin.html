@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TFVK — Console Admin</title>
+  <style>
+    :root { --navy:#0b1f3a; --navy-2:#153663; --gold:#d4a017; --bg:#f4f6f9; --card:#fff; --muted:#64748b; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: #0f172a; padding-bottom: 36px; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff; padding: 14px 16px; border-bottom: 3px solid var(--gold);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .pill { background: rgba(212,160,23,.18); color: var(--gold); border: 1px solid var(--gold); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none; }
+    main { max-width: 520px; margin: 0 auto; padding: 14px; }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); border-top: 3px solid var(--navy); }
+    .card h3 { margin: 0 0 8px; font-size: 15px; color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat { background: #f8fafc; border-radius: 10px; padding: 10px; border-left: 3px solid var(--gold); }
+    .stat small { display: block; color: var(--muted); font-size: 11px; }
+    .stat strong { font-size: 15px; color: var(--navy); }
+    .tx-item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 8px; font-size: 13px; }
+    .actions { display: flex; gap: 8px; margin-top: 8px; }
+    button { border: none; border-radius: 8px; padding: 8px 12px; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .btn-ok { background: #15803d; color: #fff; }
+    .btn-no { background: #b91c1c; color: #fff; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; }
+    .badge.approved { background: #dcfce7; color: #166534; }
+    .badge.rejected { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>TFVK — Console Admin</strong>
+    <a class="pill" href="./index.html">Retour App</a>
+  </header>
+  <main>
+    <div class="card">
+      <h3>Vue d'ensemble (localStorage)</h3>
+      <div class="grid-2">
+        <div class="stat"><small>Solde recharge</small><strong id="sRecharge">0 CDF</strong></div>
+        <div class="stat"><small>Portefeuille</small><strong id="sWallet">0 CDF</strong></div>
+        <div class="stat"><small>Revenu équipe</small><strong id="sTeam">0 CDF</strong></div>
+        <div class="stat"><small>Demandes en attente</small><strong id="sPending">0</strong></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Validation manuelle des transactions</h3>
+      <div id="txAdminList" style="font-size:13px;color:var(--muted);">Aucune demande.</div>
+    </div>
+
+    <div class="card">
+      <h3>Suivi des limites d'achat (1x / 2x / 3x)</h3>
+      <div id="limitsList" style="font-size:13px;color:var(--muted);">Aucun achat.</div>
+    </div>
+  </main>
+
+  <script>
+    const KEY = "tfvk_state_v1";
+    const OFFERS = {
+      1: { title: "Pack Bœuf - 1", max: 3 },
+      2: { title: "Pack Poisson - 2", max: 3 },
+      3: { title: "Pack Poulet - VIP", max: 1 }
+    };
+    function loadState() {
+      const raw = localStorage.getItem(KEY);
+      return raw ? JSON.parse(raw) : {
+        wallet: 0, recharge: 0, totalRecharge: 0, totalWithdraw: 0,
+        totalIncome: 0, teamIncome: 0, purchases: {}, tx: []
+      };
+    }
+    function saveState(s) { localStorage.setItem(KEY, JSON.stringify(s)); render(); }
+    function decide(id, decision) {
+      const s = loadState();
+      const item = s.tx.find(t => t.id === id);
+      if (!item || item.status !== "pending") return;
+      item.status = decision;
+      if (decision === "approved") {
+        if (item.type === "recharge") {
+          s.recharge += item.amount;
+          s.totalRecharge += item.amount;
+          // Simulation commission niveau B (10%) pour démonstration locale
+          s.teamIncome += Math.round(item.amount * 0.10);
+        } else if (item.type === "withdraw") {
+          s.totalWithdraw += item.amount;
+        }
+      }
+      saveState(s);
+    }
+    function render() {
+      const s = loadState();
+      const pending = s.tx.filter(t => t.status === "pending").length;
+      document.getElementById("sRecharge").textContent = (s.recharge || 0).toLocaleString("fr-FR") + " CDF";
+      document.getElementById("sWallet").textContent = (s.wallet || 0).toLocaleString("fr-FR") + " CDF";
+      document.getElementById("sTeam").textContent = (s.teamIncome || 0).toLocaleString("fr-FR") + " CDF";
+      document.getElementById("sPending").textContent = pending;
+
+      document.getElementById("txAdminList").innerHTML = s.tx.length ? s.tx.map(t => `
+        <div class="tx-item">
+          <div><strong>${t.type === "recharge" ? "Recharge" : "Retrait"}</strong> • ${Number(t.amount).toLocaleString("fr-FR")} CDF <span class="badge ${t.status}">${t.status}</span></div>
+          <div style="color:var(--muted);margin-top:4px;">Réf : ${t.ref || "MANUEL"}</div>
+          ${t.status === "pending" ? `
+            <div class="actions">
+              <button class="btn-ok" onclick="decide(${t.id}, 'approved')">Valider</button>
+              <button class="btn-no" onclick="decide(${t.id}, 'rejected')">Rejeter</button>
+            </div>` : ""}
+        </div>
+      `).join("") : "Aucune demande.";
+
+      const rows = Object.entries(s.purchases || {});
+      document.getElementById("limitsList").innerHTML = rows.length ? rows.map(([id, count]) => {
+        const info = OFFERS[id] || { title: "Pack #" + id, max: 3 };
+        return `<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;">${info.title} : <strong>${count} / ${info.max}</strong></div>`;
+      }).join("") : "Aucun achat enregistré.";
+    }
+    render();
+  </script>
+</body>
+</html>
