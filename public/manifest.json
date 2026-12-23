@@ -1,0 +1,9 @@
+{
+  "name": "TFVK Invest",
+  "short_name": "TFVK",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1f3a",
+  "theme_color": "#0b1f3a",
+  "description": "Plateforme mobile d'investissement TFVK (Poulet, Boeuf, Porc, Poisson)"
+}
