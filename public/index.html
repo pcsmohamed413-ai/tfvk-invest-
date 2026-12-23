@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TFVK — Investissement</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b1f3a" />
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --navy-2: #153663;
+      --gold: #d4a017;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-2));
+      color: #fff; padding: 14px 16px; border-bottom: 3px solid var(--gold);
+      display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 1px; }
+    .diamond { width: 22px; height: 22px; border: 2px solid var(--gold); transform: rotate(45deg); display: inline-block; }
+    .pill { background: rgba(212,160,23,.18); color: var(--gold); border: 1px solid var(--gold); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; text-decoration: none; }
+    main { max-width: 480px; margin: 0 auto; padding: 14px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .hero {
+      background: linear-gradient(160deg, var(--navy), var(--navy-2));
+      color: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--gold); margin-bottom: 14px;
+    }
+    .hero h2 { margin: 0 0 6px; font-size: 18px; color: var(--gold); }
+    .hero p { margin: 0; font-size: 13px; color: #e2e8f0; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .btn { border: none; border-radius: 12px; padding: 13px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.05); border-top: 3px solid var(--navy); }
+    .card h3 { margin: 0 0 8px; font-size: 15px; color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat { background: #f8fafc; border-radius: 10px; padding: 10px; border-left: 3px solid var(--gold); }
+    .stat small { display: block; color: var(--muted); font-size: 11px; }
+    .stat strong { font-size: 16px; color: var(--navy); }
+    .offer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+    .msg-box { min-height: 180px; background: #f8fafc; border-radius: 12px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+    .msg { background: var(--navy); color: #fff; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; }
+    input { flex: 1; padding: 11px 12px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e2e8f0;
+      display: grid; grid-template-columns: repeat(5, 1fr); padding: 6px 0; z-index: 30;
+    }
+    nav.bottom button {
+      background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; padding: 4px 0;
+    }
+    nav.bottom button.active { color: var(--navy); font-weight: 800; border-top: 2px solid var(--gold); }
+    .toast { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); background: var(--navy); color: var(--gold); padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; display: none; z-index: 50; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="diamond"></span><span>TFVK</span></div>
+    <a class="pill" href="./register.html">Invitation</a>
+  </header>
+  <div class="toast" id="toast"></div>
+
+  <main>
+    <section id="tab-accueil" class="tab-panel active">
+      <div class="hero">
+        <h2>TFVK Agro-Invest</h2>
+        <p>Poulet • Bœuf • Porc • Poisson — Suivi automatisé &amp; validation manuelle par l'administrateur.</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-gold" onclick="requestTx('recharge')">Recharge</button>
+        <button class="btn btn-navy" onclick="requestTx('withdraw')">Retrait</button>
+      </div>
+      <div class="card">
+        <h3>Service rapide</h3>
+        <div class="grid-2">
+          <button class="btn btn-navy" onclick="switchTab('equipe')">Référez-vous</button>
+          <button class="btn btn-gold" onclick="switchTab('service')">Agent VIP</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Dernières demandes (statut admin)</h3>
+        <div id="txList" style="font-size:13px;color:var(--muted);">Aucune demande enregistrée.</div>
+      </div>
+    </section>
+
+    <section id="tab-investir" class="tab-panel">
+      <div class="hero">
+        <h2>Produits d'investissement</h2>
+        <p>Limites automatiques 1x / 2x / 3x par compte.</p>
+      </div>
+      <div id="offersList"></div>
+    </section>
+
+    <section id="tab-service" class="tab-panel">
+      <div class="card">
+        <h3>Chat en direct — Support TFVK</h3>
+        <div class="msg-box" id="chatBox">
+          <div class="msg">Bonjour ! Envoyez votre référence de dépôt ou question à l'administrateur.</div>
+        </div>
+        <div class="row">
+          <input id="chatInput" placeholder="Saisissez un message..." />
+          <button class="btn btn-gold" onclick="sendChat()">Envoyer</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-equipe" class="tab-panel">
+      <div class="hero">
+        <h2>Mon équipe (3 niveaux)</h2>
+        <p>Commissions quotidiennes : B 10% • C 3% • D 1%</p>
+      </div>
+      <div class="card">
+        <div class="grid-2">
+          <div class="stat"><small>Niveau B (10%)</small><strong id="lvlB">1</strong></div>
+          <div class="stat"><small>Niveau C (3%)</small><strong id="lvlC">0</strong></div>
+          <div class="stat"><small>Niveau D (1%)</small><strong id="lvlD">0</strong></div>
+          <div class="stat"><small>Revenu équipe</small><strong id="teamIncome">0 CDF</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-moi" class="tab-panel">
+      <div class="hero">
+        <h2>Mon portefeuille</h2>
+        <p id="walletBalance">0 CDF</p>
+      </div>
+      <div class="card">
+        <h3>Panneau de données</h3>
+        <div class="grid-2">
+          <div class="stat"><small>Portefeuille recharge</small><strong id="rechargeBalance">0 CDF</strong></div>
+          <div class="stat"><small>Recharge totale</small><strong id="totalRecharge">0 CDF</strong></div>
+          <div class="stat"><small>Retrait total</small><strong id="totalWithdraw">0 CDF</strong></div>
+          <div class="stat"><small>Revenu total</small><strong id="totalIncome">0 CDF</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <a class="pill" href="./admin.html">Ouvrir Console Admin</a>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button class="active" data-tab="accueil" onclick="switchTab('accueil')">Accueil</button>
+    <button data-tab="investir" onclick="switchTab('investir')">Investir</button>
+    <button data-tab="service" onclick="switchTab('service')">Service</button>
+    <button data-tab="equipe" onclick="switchTab('equipe')">Équipe</button>
+    <button data-tab="moi" onclick="switchTab('moi')">Moi</button>
+  </nav>
+
+  <script>
+    const OFFERS = [
+      { id: 1, title: "Pack Bœuf - 1", price: 185000, daily: 49950, days: 15, max: 3 },
+      { id: 2, title: "Pack Poisson - 2", price: 365000, daily: 102200, days: 15, max: 3 },
+      { id: 3, title: "Pack Poulet - VIP", price: 100000, daily: 25000, days: 10, max: 1 }
+    ];
+
+    const KEY = "tfvk_state_v1";
+    function loadState() {
+      const saved = localStorage.getItem(KEY);
+      if (saved) return JSON.parse(saved);
+      const init = {
+        wallet: 0, recharge: 0, totalRecharge: 0, totalWithdraw: 0,
+        totalIncome: 0, teamIncome: 0, purchases: {}, tx: []
+      };
+      localStorage.setItem(KEY, JSON.stringify(init));
+      return init;
+    }
+    function saveState(s) { localStorage.setItem(KEY, JSON.stringify(s)); render(); }
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 2600);
+    }
+    function switchTab(name) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("nav.bottom button").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelector(`nav.bottom button[data-tab="${name}"]`).classList.add("active");
+    }
+    function requestTx(type) {
+      const amt = Number(prompt(type === "recharge" ? "Montant de recharge (CDF) :" : "Montant de retrait (CDF) :"));
+      if (!amt || amt <= 0) return;
+      const ref = prompt("Référence Mobile Money / preuve de transfert :") || "MANUEL";
+      const s = loadState();
+      s.tx.unshift({ id: Date.now(), type, amount: amt, ref, status: "pending" });
+      saveState(s);
+      toast("Demande envoyée — en attente de validation Admin");
+    }
+    function buyOffer(id) {
+      const offer = OFFERS.find(o => o.id === id);
+      const s = loadState();
+      const count = s.purchases[id] || 0;
+      if (count >= offer.max) return toast(`Limite atteinte (${offer.max}x max)`);
+      if (s.recharge < offer.price) return toast("Solde de recharge insuffisant (validation Admin requise)");
+      s.recharge -= offer.price;
+      s.purchases[id] = count + 1;
+      s.totalIncome += offer.daily;
+      s.wallet += offer.daily;
+      saveState(s);
+      toast("Investissement activé !");
+    }
+    function sendChat() {
+      const inp = document.getElementById("chatInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const d = document.createElement("div");
+      d.className = "msg";
+      d.textContent = txt;
+      document.getElementById("chatBox").appendChild(d);
+      inp.value = "";
+    }
+    function render() {
+      const s = loadState();
+      document.getElementById("walletBalance").textContent = s.wallet.toLocaleString("fr-FR") + " CDF";
+      document.getElementById("rechargeBalance").textContent = s.recharge.toLocaleString("fr-FR") + " CDF";
+      document.getElementById("totalRecharge").textContent = s.totalRecharge.toLocaleString("fr-FR") + " CDF";
+      document.getElementById("totalWithdraw").textContent = s.totalWithdraw.toLocaleString("fr-FR") + " CDF";
+      document.getElementById("totalIncome").textContent = s.totalIncome.toLocaleString("fr-FR") + " CDF";
+      document.getElementById("teamIncome").textContent = s.teamIncome.toLocaleString("fr-FR") + " CDF";
+
+      document.getElementById("offersList").innerHTML = OFFERS.map(o => {
+        const count = s.purchases[o.id] || 0;
+        const locked = count >= o.max;
+        return `<div class="card">
+          <h3>${o.title}</h3>
+          <div style="font-size:13px;color:var(--muted);">Prix : <strong>${o.price.toLocaleString("fr-FR")} CDF</strong> • Gain/j : <strong>${o.daily.toLocaleString("fr-FR")} CDF</strong> • Durée : ${o.days}j</div>
+          <div class="offer-row">
+            <span style="font-size:12px;">Limite : ${count}/${o.max}</span>
+            <button class="btn btn-gold" ${locked ? "disabled" : ""} onclick="buyOffer(${o.id})">${locked ? "Limite atteinte" : "Investir"}</button>
+          </div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("txList").innerHTML = s.tx.length ? s.tx.map(t =>
+        `<div style="padding:6px 0;border-bottom:1px solid #e2e8f0;">${t.type === "recharge" ? "Recharge" : "Retrait"} • <strong>${t.amount.toLocaleString("fr-FR")} CDF</strong> • <em>${t.status}</em></div>`
+      ).join("") : "Aucune demande enregistrée.";
+    }
+    render();
+  </script>
+</body>
+</html>
